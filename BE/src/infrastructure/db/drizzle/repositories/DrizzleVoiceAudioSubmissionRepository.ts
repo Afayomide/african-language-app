@@ -1,10 +1,11 @@
-import { and, desc, eq, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ne, type SQL } from "drizzle-orm";
 import { db } from "../client.js";
 import { voiceAudioSubmissions, type VoiceAudioSubmissionRow } from "../schema.js";
 import type { Language } from "../../../../domain/entities/Lesson.js";
 import type {
   VoiceAudioSubmissionEntity,
-  VoiceAudioSubmissionStatus
+  VoiceAudioSubmissionStatus,
+  VoiceAudioVersion
 } from "../../../../domain/entities/VoiceAudioSubmission.js";
 import type { ContentAudio, ContentType } from "../../../../domain/entities/Content.js";
 import type { VoiceAudioSubmissionRepository } from "../../../../domain/repositories/VoiceAudioSubmissionRepository.js";
@@ -20,6 +21,8 @@ function toEntity(row: VoiceAudioSubmissionRow): VoiceAudioSubmissionEntity {
     voiceArtistProfileId: String(row.voiceArtistProfileId),
     language: row.language,
     audio: mapContentAudio(row.audio),
+    cleanedAudio: row.cleanedAudio ? mapContentAudio(row.cleanedAudio) : undefined,
+    chosenVersion: row.chosenVersion ?? undefined,
     status: row.status,
     rejectionReason: String(row.rejectionReason || ""),
     reviewedBy: row.reviewedBy ? String(row.reviewedBy) : undefined,
@@ -92,6 +95,7 @@ export class DrizzleVoiceAudioSubmissionRepository implements VoiceAudioSubmissi
       reviewedBy: string;
       reviewedAt: Date;
       rejectionReason?: string;
+      chosenVersion?: VoiceAudioVersion | null;
     }
   ): Promise<VoiceAudioSubmissionEntity | null> {
     const rows = await db
@@ -101,8 +105,41 @@ export class DrizzleVoiceAudioSubmissionRepository implements VoiceAudioSubmissi
         reviewedBy: input.reviewedBy,
         reviewedAt: input.reviewedAt,
         rejectionReason: input.rejectionReason || "",
+        chosenVersion: input.chosenVersion ?? null,
         updatedAt: new Date()
       })
+      .where(eq(voiceAudioSubmissions.id, id))
+      .returning();
+    return rows[0] ? toEntity(rows[0]) : null;
+  }
+
+  async countOpenByContent(filter: { language?: Language }): Promise<Map<string, number>> {
+    const conditions: SQL[] = [ne(voiceAudioSubmissions.status, "rejected")];
+    if (filter.language) conditions.push(eq(voiceAudioSubmissions.language, filter.language));
+    const rows = await db
+      .select({
+        contentType: voiceAudioSubmissions.contentType,
+        contentId: voiceAudioSubmissions.contentId,
+        total: count()
+      })
+      .from(voiceAudioSubmissions)
+      .where(and(...conditions))
+      .groupBy(voiceAudioSubmissions.contentType, voiceAudioSubmissions.contentId);
+    return new Map(rows.map((row) => [`${row.contentType}:${row.contentId}`, Number(row.total)]));
+  }
+
+  async deleteById(id: string): Promise<boolean> {
+    const rows = await db
+      .delete(voiceAudioSubmissions)
+      .where(eq(voiceAudioSubmissions.id, id))
+      .returning({ id: voiceAudioSubmissions.id });
+    return rows.length > 0;
+  }
+
+  async setCleanedAudio(id: string, cleanedAudio: ContentAudio): Promise<VoiceAudioSubmissionEntity | null> {
+    const rows = await db
+      .update(voiceAudioSubmissions)
+      .set({ cleanedAudio: mapContentAudio(cleanedAudio), updatedAt: new Date() })
       .where(eq(voiceAudioSubmissions.id, id))
       .returning();
     return rows[0] ? toEntity(rows[0]) : null;

@@ -94,6 +94,7 @@ export interface ContentAudio {
   referenceType?: AudioReferenceType;
   workflowStatus?: AudioWorkflowStatus;
   reviewStatus?: AudioReviewStatus;
+  reRecordRequested?: boolean;
   analysis?: AudioAnalysis;
 }
 

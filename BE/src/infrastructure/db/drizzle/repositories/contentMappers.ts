@@ -93,6 +93,7 @@ export function mapContentAudio(value: any): ContentAudio {
     referenceType: String(value?.referenceType || "none") as ContentAudio["referenceType"],
     workflowStatus: String(value?.workflowStatus || "missing") as ContentAudio["workflowStatus"],
     reviewStatus: String(value?.reviewStatus || "unreviewed") as ContentAudio["reviewStatus"],
+    ...(value?.reRecordRequested === true ? { reRecordRequested: true } : {}),
     analysis: mapAudioAnalysis(value?.analysis)
   };
 }

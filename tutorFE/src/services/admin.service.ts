@@ -18,6 +18,7 @@ import {
   ExpressionImageLink,
   SentenceComponentRef,
   VoiceAudioSubmission,
+  VoiceAudioVersion,
   LessonAuditResult
 } from "@/types";
 
@@ -787,6 +788,8 @@ export const tutorVoiceAudioService = {
     status?: "pending" | "accepted" | "rejected";
     contentType?: "word" | "expression" | "sentence";
     contentId?: string;
+    /** Only content recorded more than once. */
+    duplicates?: boolean;
     q?: string;
     page?: number;
     limit?: number;
@@ -809,9 +812,10 @@ export const tutorVoiceAudioService = {
     } satisfies PaginatedResult<VoiceAudioSubmission>;
   },
 
-  async acceptSubmission(id: string) {
+  async acceptSubmission(id: string, version: VoiceAudioVersion = "original") {
     const response = await api.put<{ submission: VoiceAudioSubmission }>(
-      feTutorRoutes.acceptVoiceAudioSubmission(id)
+      feTutorRoutes.acceptVoiceAudioSubmission(id),
+      { version }
     );
     return response.data.submission;
   },
@@ -822,5 +826,10 @@ export const tutorVoiceAudioService = {
       { reason }
     );
     return response.data.submission;
+  },
+
+  /** Delete one copy of content recorded more than once, with its files. */
+  async deleteSubmission(id: string) {
+    await api.delete(feTutorRoutes.voiceAudioSubmission(id));
   }
 };

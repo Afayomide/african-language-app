@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   acceptVoiceAudioSubmission,
+  deleteVoiceAudioSubmission,
   listVoiceAudioSubmissions,
   rejectVoiceAudioSubmission
 } from "../../controllers/admin/voiceAudioReview.controller.js";
@@ -12,5 +13,6 @@ router.use(requireAuth, requireAdmin);
 router.get("/submissions", listVoiceAudioSubmissions);
 router.put("/submissions/:id/accept", acceptVoiceAudioSubmission);
 router.put("/submissions/:id/reject", rejectVoiceAudioSubmission);
+router.delete("/submissions/:id", deleteVoiceAudioSubmission);
 
 export default router;

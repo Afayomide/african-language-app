@@ -4,3 +4,6 @@ dist
 
 # LLM backfill proposal dumps, reviewed then discarded
 scratch/
+
+# Local denoiser environment (tools/denoise/README.md)
+tools/denoise/.venv/

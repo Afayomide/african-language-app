@@ -819,6 +819,11 @@ export const voiceAudioSubmissions = pgTable(
     voiceArtistProfileId: text("voice_artist_profile_id").notNull(),
     language: languageEnum("language").notNull(),
     audio: jsonb("audio").$type<ContentAudio>().notNull().default(sql`'{}'::jsonb`),
+    // A denoised copy of `audio`, made offline (scripts/cleanSubmissionAudio). `audio` stays the
+    // original recording; this is null until the clip has been cleaned.
+    cleanedAudio: jsonb("cleaned_audio").$type<ContentAudio>(),
+    // Which file the reviewer accepted into the lesson. Null until accepted.
+    chosenVersion: text("chosen_version").$type<"original" | "cleaned">(),
     status: text("status").$type<"pending" | "accepted" | "rejected">().notNull().default("pending"),
     rejectionReason: text("rejection_reason").notNull().default(""),
     reviewedBy: text("reviewed_by"),

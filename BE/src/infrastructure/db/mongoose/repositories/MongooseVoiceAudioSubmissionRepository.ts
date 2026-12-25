@@ -80,4 +80,17 @@ export class MongooseVoiceAudioSubmissionRepository implements VoiceAudioSubmiss
 
     return updated ? toEntity(updated) : null;
   }
+
+  // Mongo is the legacy store, kept only for migration checks; cleaned audio lives in Postgres.
+  async countOpenByContent(): Promise<Map<string, number>> {
+    throw new Error("countOpenByContent is not supported on the legacy Mongo store");
+  }
+
+  async deleteById(): Promise<boolean> {
+    throw new Error("deleteById is not supported on the legacy Mongo store");
+  }
+
+  async setCleanedAudio(): Promise<VoiceAudioSubmissionEntity | null> {
+    throw new Error("setCleanedAudio is not supported on the legacy Mongo store");
+  }
 }

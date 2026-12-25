@@ -592,13 +592,22 @@ export interface VoiceArtist {
   updatedAt?: string;
 }
 
+export type VoiceAudioVersion = "original" | "cleaned";
+
 export interface VoiceAudioSubmission {
   id: string;
   contentType: ContentType;
   contentId: string;
   voiceArtistUserId: string;
   language: Language;
+  /** The recording as uploaded. */
   audio: Audio;
+  /** Denoised copy, made offline; absent until the clip has been cleaned. */
+  cleanedAudio?: Audio;
+  /** Which file was accepted into the lesson. */
+  /** Pending + accepted recordings of the same content; above 1 means recorded more than once. */
+  duplicateCount?: number;
+  chosenVersion?: VoiceAudioVersion;
   status: "pending" | "accepted" | "rejected";
   rejectionReason: string;
   createdAt: string;

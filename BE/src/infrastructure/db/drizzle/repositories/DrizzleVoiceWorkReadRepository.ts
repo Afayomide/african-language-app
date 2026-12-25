@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import { db } from "../client.js";
 import {
   chapters,
@@ -102,7 +102,12 @@ export class DrizzleVoiceWorkReadRepository implements VoiceWorkReadRepository {
         for (const ids of chunk(Array.from(idsByType[kind]), ID_CHUNK)) {
           const conditions: SQL[] = [inArray(table.id, ids), eq(table.isDeleted, false)];
           if (options.needingAudio) {
-            conditions.push(inArray(sql<string>`${table.audio}->>'workflowStatus'`, NEEDS_AUDIO_STATUSES));
+            conditions.push(
+              or(
+                inArray(sql<string>`${table.audio}->>'workflowStatus'`, NEEDS_AUDIO_STATUSES),
+                sql`${table.audio}->>'reRecordRequested' = 'true'`
+              )!
+            );
           }
           const rows = await db
             .select({

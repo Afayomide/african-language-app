@@ -65,7 +65,8 @@ export const beTutorRoutes = {
   finishProverb: (id: string) => buildBePath(`/tutor/proverbs/${id}/finish`),
   voiceAudioSubmissions: () => buildBePath("/tutor/voice-audio/submissions"),
   acceptVoiceAudioSubmission: (id: string) => buildBePath(`/tutor/voice-audio/submissions/${id}/accept`),
-  rejectVoiceAudioSubmission: (id: string) => buildBePath(`/tutor/voice-audio/submissions/${id}/reject`)
+  rejectVoiceAudioSubmission: (id: string) => buildBePath(`/tutor/voice-audio/submissions/${id}/reject`),
+  voiceAudioSubmission: (id: string) => buildBePath(`/tutor/voice-audio/submissions/${id}`)
 };
 
 export const bePublicRoutes = {
@@ -146,7 +147,8 @@ export const feTutorRoutes = {
   finishProverb: (id: string) => `/api/tutor/proverbs/${id}/finish`,
   voiceAudioSubmissions: () => "/api/tutor/voice-audio/submissions",
   acceptVoiceAudioSubmission: (id: string) => `/api/tutor/voice-audio/submissions/${id}/accept`,
-  rejectVoiceAudioSubmission: (id: string) => `/api/tutor/voice-audio/submissions/${id}/reject`
+  rejectVoiceAudioSubmission: (id: string) => `/api/tutor/voice-audio/submissions/${id}/reject`,
+  voiceAudioSubmission: (id: string) => `/api/tutor/voice-audio/submissions/${id}`
 };
 
 export const fePublicRoutes = {

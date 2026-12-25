@@ -3,9 +3,15 @@ import { beAdminRoutes } from "@/lib/apiRoutes";
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Forward the body: it says whether the original or the cleaned recording is accepted.
+  const body = await req.text();
   const response = await fetch(beAdminRoutes.acceptVoiceAudioSubmission(id), {
     method: "PUT",
-    headers: { authorization: req.headers.get("authorization") || "" }
+    headers: {
+      "Content-Type": "application/json",
+      authorization: req.headers.get("authorization") || ""
+    },
+    body: body || "{}"
   });
 
   const data = await response.json();

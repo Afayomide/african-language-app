@@ -22,6 +22,7 @@ import {
   UserRole,
   VoiceArtist,
   VoiceAudioSubmission,
+  VoiceAudioVersion,
   LessonAuditResult
 } from "@/types";
 
@@ -1033,6 +1034,8 @@ export const voiceAudioService = {
     voiceArtistUserId?: string;
     contentType?: "word" | "expression" | "sentence";
     contentId?: string;
+    /** Only content recorded more than once. */
+    duplicates?: boolean;
     q?: string;
     page?: number;
     limit?: number;
@@ -1055,9 +1058,10 @@ export const voiceAudioService = {
     } satisfies PaginatedResult<VoiceAudioSubmission>;
   },
 
-  async acceptSubmission(id: string) {
+  async acceptSubmission(id: string, version: VoiceAudioVersion = "original") {
     const response = await api.put<{ submission: VoiceAudioSubmission }>(
-      feAdminRoutes.acceptVoiceAudioSubmission(id)
+      feAdminRoutes.acceptVoiceAudioSubmission(id),
+      { version }
     );
     return response.data.submission;
   },
@@ -1068,5 +1072,10 @@ export const voiceAudioService = {
       { reason }
     );
     return response.data.submission;
+  },
+
+  /** Delete one copy of content recorded more than once, with its files. */
+  async deleteSubmission(id: string) {
+    await api.delete(feAdminRoutes.voiceAudioSubmission(id));
   }
 };

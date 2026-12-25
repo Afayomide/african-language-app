@@ -76,6 +76,11 @@ export type ContentAudio = {
   referenceType?: ContentAudioReferenceType;
   workflowStatus?: ContentAudioWorkflowStatus;
   reviewStatus?: ContentAudioReviewStatus;
+  /**
+   * The lesson keeps playing this audio, but the item is back in the voice-artist queue for a
+   * new recording. Accepting a new recording replaces the whole audio, which clears it.
+   */
+  reRecordRequested?: boolean;
   analysis?: AudioAnalysis;
 };
 

@@ -97,7 +97,8 @@ export class VoiceArtistAudioUseCases {
       const content = contentByKey.get(contentKey(ref.type, ref.id));
       if (!content) continue;
       const audio = content.audio;
-      if (audio.referenceType === "human_reference" && audio.reviewStatus === "accepted" && audio.url) continue;
+      const accepted = audio.referenceType === "human_reference" && audio.reviewStatus === "accepted" && audio.url;
+      if (accepted && !audio.reRecordRequested) continue;
       queue.push({
         contentType: ref.type,
         content,

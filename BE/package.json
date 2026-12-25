@@ -16,6 +16,7 @@
     "audio:set-today-pending": "node --enable-source-maps --import tsx src/scripts/setAudioToPending.ts",
     "migrate:review-tracking": "node --enable-source-maps --import tsx src/scripts/migrateReviewTracking.ts",
     "audio:backfill-analysis": "node --enable-source-maps --import tsx src/scripts/backfillAudioAnalysis.ts",
+    "audio:clean": "node --enable-source-maps --import tsx src/scripts/cleanSubmissionAudio.ts",
     "test:unit": "node --test --import tsx src/tests/*.test.ts",
     "tts:test:google": "node --enable-source-maps --import tsx src/scripts/testGoogleGeminiTts.ts",
     "proverbs:find-suspicious": "node --enable-source-maps --import tsx src/scripts/findSuspiciousProverbs.ts",
